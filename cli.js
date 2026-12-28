@@ -58,6 +58,8 @@ function cliEnv() {
   const env = { ...process.env };
   const extra = [];
   if (isWin) {
+    // set by PowerShell 7 when it started us; Windows PowerShell then loads the wrong modules and loses Get-FileHash
+    for (const k of Object.keys(env)) if (k.toLowerCase() === 'psmodulepath') delete env[k];
     extra.push(regEnv.path);
     if (env.APPDATA) extra.push(path.join(env.APPDATA, 'npm'));
     if (env.LOCALAPPDATA) extra.push(path.join(env.LOCALAPPDATA, 'Programs', 'OpenAI', 'Codex', 'bin'), path.join(env.LOCALAPPDATA, 'Programs', 'codex'));
