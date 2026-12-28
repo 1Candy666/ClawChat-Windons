@@ -67,7 +67,7 @@ function installCliModal(kind) {
   const ways = [t.script && ['script', '官方安装脚本（推荐，不需要别的软件）', t.script], t.npm && ['npm', t.script ? 'npm 安装（官方网站连不上时用，需要 Node.js）' : 'npm 安装（需要 Node.js）', t.npm]].filter(Boolean);
   modal(`<h3>安装 ${esc(t.name)}</h3>
     <div class="desc" style="font-size:12.5px;line-height:1.7">点「开始安装」会打开一个 PowerShell 窗口，运行下面这条官方命令。它会从网上下载程序并装到你的电脑上，不需要管理员权限。</div>
-    ${ways.map(([m, label, cmd], i) => `<div class="field"><label><input type="radio" name="cli-way" value="${m}" ${i ? '' : 'checked'}> ${label}</label><code style="display:block;user-select:text;word-break:break-all;margin-top:4px">${esc(cmd)}</code></div>`).join('')}
+    ${ways.map(([m, label, cmd], i) => `<div class="field"><label><input type="radio" style="width:auto;margin:0 4px 0 0" name="cli-way" value="${m}" ${i ? '' : 'checked'}> ${label}</label><code style="display:block;user-select:text;word-break:break-all;margin-top:4px">${esc(cmd)}</code></div>`).join('')}
     <div class="desc" style="font-size:12px"><a href="${esc(t.docs)}" target="_blank" style="color:var(--accent)">查看官方安装说明</a></div>
     <div class="desc" id="cli-err" style="color:var(--danger);font-size:12.5px"></div>
     <div class="foot"><button class="btn" id="m-cancel">取消</button><button class="btn primary" id="m-ok">开始安装</button></div>`,

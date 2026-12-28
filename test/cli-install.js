@@ -17,6 +17,7 @@ process.env.CLAWCHAT_TEST = '1'; // the window closes by itself instead of waiti
     const v = spawnSync(cli.TOOLS[kind].bin, ['--version'], { shell: true, env: cli.cliEnv(), encoding: 'utf8', timeout: 60000 });
     const ok = r.ok && code === 0 && v.status === 0;
     if (!ok) bad++;
+    if (!ok) { const t = cli.TOOLS[kind]; const d = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', method === 'npm' ? t.npm : t.script], { env: { ...cli.cliEnv(), ...t.env }, encoding: 'utf8', timeout: 300000 }); console.log('--- same command again, with its output:\n' + d.stdout + d.stderr); }
     const env = cli.cliEnv(); const where = spawnSync('where.exe', [cli.TOOLS[kind].bin], { env, encoding: 'utf8' });
     console.log(`${ok ? 'PASS' : 'FAIL'} ${a} opened=${JSON.stringify(r)} exit=${code} version=${(v.stdout + v.stderr).trim().split('\n')[0]} at=${where.stdout.trim().split(/\r?\n/)[0]}`);
   }
