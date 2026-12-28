@@ -24,6 +24,11 @@ contextBridge.exposeInMainWorld('claw', {
   listModels: (cfg) => ipcRenderer.invoke('llm:models', cfg),
   cliModels: (cfg) => ipcRenderer.invoke('cli:models', cfg),
   cliCheck: (cfg) => ipcRenderer.invoke('cli:check', cfg),
+  cliTools: () => ipcRenderer.invoke('cli:tools'),
+  cliInstall: (kind, method) => ipcRenderer.invoke('cli:install', { kind, method }),
+  cliInstallResult: (kind) => ipcRenderer.invoke('cli:installResult', kind),
+  cliLogin: (kind, hint) => ipcRenderer.invoke('cli:login', { kind, hint }),
+  cliRefresh: () => ipcRenderer.invoke('cli:refresh'),
   work: {
     start: (job) => ipcRenderer.send('work:start', job),
     stop: (jobId) => ipcRenderer.send('work:stop', jobId),

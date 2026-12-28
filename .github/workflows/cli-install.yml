@@ -1,0 +1,21 @@
+# Runs every quick-install command for real on Windows, to catch a vendor changing its installer.
+name: CLI quick install
+on:
+  workflow_dispatch:
+  push:
+    paths: [cli.js, test/cli-install.js, .github/workflows/cli-install.yml]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: ['codex:script', 'claude:script', 'agy:script', 'qoder:script', 'codex:npm', 'claude:npm', 'qoder:npm', 'gemini:npm']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test/cli-install.js ${{ matrix.tool }}

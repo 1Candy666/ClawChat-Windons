@@ -5,6 +5,8 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
+const { cliEnv } = require('./cli');
+
 const isWin = process.platform === 'win32';
 const jobs = new Map(); // jobId -> { child, aborted }
 
@@ -12,17 +14,6 @@ function q(a) {
   a = String(a);
   if (!isWin) return a;
   return /[\s"&|<>^()]/.test(a) ? '"' + a.replace(/"/g, '""') + '"' : a;
-}
-function cliEnv() {
-  const env = { ...process.env };
-  const extra = [];
-  if (isWin) {
-    if (env.APPDATA) extra.push(path.join(env.APPDATA, 'npm'));
-    extra.push(path.join(os.homedir(), '.local', 'bin'));
-  } else extra.push('/usr/local/bin', path.join(os.homedir(), '.local', 'bin'));
-  const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') || 'PATH';
-  env[key] = [env[key], ...extra].filter(Boolean).join(path.delimiter);
-  return env;
 }
 function killTree(child) {
   if (!child || child.exitCode !== null) return;

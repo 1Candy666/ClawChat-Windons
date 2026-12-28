@@ -771,6 +771,7 @@ function renderSettings() {
     <h2>设置</h2><p class="desc">ClawChat 直接调用各家大模型的 API。API Key 只保存在你自己电脑上。<br>
     注意：ChatGPT / Claude 的会员订阅不等于 API Key，需要到对应开放平台单独申请（按量计费）。</p>
     <div class="card"><h3>你的称呼</h3><div class="field"><input id="s-username" value="${esc(S.userName)}" maxlength="20"></div></div>
+    ${cliToolsCardHTML()}
     <div class="card"><h3>模型服务</h3>
       <div class="desc" style="margin-bottom:8px">用你的订阅额度（调用本机命令行，不用 API Key）：</div>
       <div class="presets">${CLI_PRESETS.map((p, i) => `<button class="btn" data-clipreset="${i}" title="${esc(p.desc)}">＋ ${esc(p.name)}</button>`).join('')}<button class="btn" data-musepreset="1" title="用你 muse.ai 网页版的会员额度">＋ Muse 网页会员（实验性）</button></div>
@@ -830,10 +831,10 @@ function qoderModelMenu(p) {
 function cliCardHTML(p) {
   const codex = p.kind === 'codex', qoder = p.kind === 'qoder', gem = p.kind === 'gemini', agy = p.kind === 'agy';
   const desc = codex ? '调用本机 <code>codex exec</code>，用你在 Codex 里登录的 ChatGPT 账号。只读模式运行，不会改你的文件。回复是整段出现的（不是逐字），一条一般要几秒到十几秒。'
-    : agy ? '调用本机 <code>agy</code>（Google 的 Antigravity CLI），用你 Google 账号的额度，AI Pro / Ultra 会员额度更高。能看图、能动手。需要先安装 Antigravity CLI，再在命令行运行一次 agy 用 Google 账号登录。'
+    : agy ? '调用本机 <code>agy</code>（Google 的 Antigravity CLI），用你 Google 账号的额度，AI Pro / Ultra 会员额度更高。能看图、能动手。安装和登录见上面的「命令行工具」。'
     : gem ? '调用本机 <code>gemini</code>（Gemini CLI）。注意：从 2026 年 6 月 18 日起，Gemini CLI 不再接受 Google 账号登录（包括 AI Pro / Ultra），只能用付费的 Gemini API Key（在系统环境变量里设置 GEMINI_API_KEY）。有 AI Pro 会员请改用上面的 Antigravity。'
-    : qoder ? '调用本机 <code>qodercli</code>，用你在 Qoder 里登录的账号，按 credits 计费。能看图。需要先安装（npm i -g @qoder-ai/qodercli）并运行 qodercli login。'
-    : '调用本机 <code>claude -p</code>，用你在 Claude Code 里登录的账号。需要先安装 Claude Code 并登录。';
+    : qoder ? '调用本机 <code>qodercli</code>，用你在 Qoder 里登录的账号，按 credits 计费。能看图。安装和登录见上面的「命令行工具」。'
+    : '调用本机 <code>claude -p</code>，用你在 Claude Code 里登录的账号。安装和登录见上面的「命令行工具」。';
   const prog = codex ? 'Codex' : qoder ? 'Qoder' : gem ? 'Gemini CLI' : agy ? 'Antigravity' : 'Claude Code';
   return `<div class="card" data-pcard="${p.id}" style="background:#fafbfb">
     <h3>${codex ? '🟢' : '🟠'} <input data-pf="name" value="${esc(p.name)}" style="border:0;background:transparent;font-weight:600;font-size:15px;outline:none;width:220px">
@@ -949,9 +950,10 @@ function addAgentModal(p) {
 document.addEventListener('click', async (e) => {
   const qm = e.target.closest('[data-qmodel]');
   if (qm) { const card = qm.closest('[data-pcard]'); const p = providerById(card.dataset.pcard); if (p) { p.model = qm.dataset.qmodel; save(); renderSettings(); toast(`模型已改为 ${p.model}`); } return; }
-  const t = e.target.closest('[data-view],[data-chat],[data-agent],[data-provider],[data-mention],[data-act],[data-emoji],[data-mark],[data-color],[data-preset],[data-clipreset],[data-musepreset],[data-pact],[data-addmodel],[data-wact],[data-wopen],[data-wreveal],[data-attopen],[data-attdel],[data-cact],[data-tfilter],[data-tjump],[data-proj],[data-pjstage],[data-pjact],[data-skact],[data-pjskill],button');
+  const t = e.target.closest('[data-view],[data-chat],[data-agent],[data-provider],[data-mention],[data-act],[data-emoji],[data-mark],[data-color],[data-preset],[data-clipreset],[data-musepreset],[data-pact],[data-addmodel],[data-wact],[data-wopen],[data-wreveal],[data-attopen],[data-attdel],[data-cact],[data-tfilter],[data-tjump],[data-proj],[data-pjstage],[data-pjact],[data-skact],[data-pjskill],[data-clact],button');
   if (!t) return;
 
+  if (t.dataset.clact) { cliToolAction(t.dataset.clact, t.dataset.kind); return; }
   if (t.dataset.wopen) { window.claw.work.open(t.dataset.wopen); return; }
   if (t.dataset.wreveal) { window.claw.work.reveal(t.dataset.wreveal); return; }
   if (t.dataset.proj) { projSel = { pid: t.dataset.proj, sid: null }; renderList(); renderProjectsPage(); return; }
@@ -1087,9 +1089,11 @@ document.addEventListener('click', async (e) => {
     }
     if (t.dataset.pact === 'check') {
       status.textContent = '检测中…';
+      await window.claw.cliRefresh();
       const r = await window.claw.cliCheck({ kind: p.kind, command: p.command });
       status.textContent = r.ok ? `✅ 已安装：${r.msg}　接着点「测试对话」确认已登录`
-        : `❌ ${r.msg}\n${p.kind === 'codex' ? '安装：npm i -g @openai/codex，然后运行 codex login' : p.kind === 'qoder' ? '安装：npm i -g @qoder-ai/qodercli，然后运行 qodercli login' : p.kind === 'gemini' ? '安装：npm i -g @google/gemini-cli，并设置 GEMINI_API_KEY 环境变量' : p.kind === 'agy' ? '安装 Antigravity CLI（见 antigravity.google），然后在命令行运行一次 agy 用 Google 账号登录' : '安装 Claude Code 后运行 claude 登录'}`;
+        : `❌ ${r.msg}`;
+      if (!r.ok) { const b = document.createElement('button'); b.className = 'btn'; b.dataset.clact = 'install'; b.dataset.kind = p.kind; b.textContent = '安装…'; b.style.marginLeft = '8px'; status.append(b); }
       return;
     }
     if (t.dataset.pact === 'test') {
@@ -1246,5 +1250,6 @@ document.addEventListener('paste', (e) => {
   if (!S.providers.length) { view = 'settings'; setTimeout(() => toast('先添加一个模型服务（推荐 DeepSeek），填好 API Key 就能聊了', 5000), 400); }
   save();
   await refreshSkills();
+  await loadCliTools();
   renderAll();
 })();

@@ -1,11 +1,11 @@
 {
   "name": "clawchat",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "在 Windows 上和你的多个 AI 智能体单聊、拉群，并让它们动手干活",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-packager . ClawChat --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico --ignore=^/dist --ignore=^/docs --prune=true"
+    "build:win": "electron-packager . ClawChat --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=icon.ico --ignore=^/dist --ignore=^/docs --ignore=^/test --ignore=^/.github --prune=true"
   },
   "keywords": [
     "ai",

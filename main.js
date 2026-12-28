@@ -149,20 +149,8 @@ const os = require('os');
 const isWin = process.platform === 'win32';
 const attach = require('./attach');
 
-function cliEnv() {
-  const env = { ...process.env };
-  const extra = [];
-  if (isWin) {
-    if (env.APPDATA) extra.push(path.join(env.APPDATA, 'npm'));
-    if (env.LOCALAPPDATA) extra.push(path.join(env.LOCALAPPDATA, 'Programs', 'codex'));
-    extra.push(path.join(os.homedir(), '.local', 'bin'));
-  } else {
-    extra.push('/usr/local/bin', path.join(os.homedir(), '.local', 'bin'), path.join(os.homedir(), '.npm-global', 'bin'));
-  }
-  const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') || 'PATH';
-  env[key] = [env[key], ...extra].filter(Boolean).join(path.delimiter);
-  return env;
-}
+const cli = require('./cli');
+const { cliEnv } = cli;
 
 function q(a) {
   a = String(a);
@@ -218,6 +206,14 @@ ipcMain.handle('cli:models', (_e, { kind, command }) => new Promise((resolve) =>
     resolve(names.length ? { ok: true, models: names } : { ok: false, msg: (err.trim() || '没有返回任何模型').slice(0, 300) });
   });
 }));
+
+// one-click install and sign-in; the page only names a tool, the commands themselves live in cli.js
+const cliSetupDir = () => path.join(app.getPath('userData'), 'cli-setup');
+ipcMain.handle('cli:tools', () => Object.fromEntries(Object.entries(cli.TOOLS).map(([k, t]) => [k, { name: t.name, script: t.script, npm: t.npm, login: t.login, docs: t.docs }])));
+ipcMain.handle('cli:install', (_e, { kind, method }) => cli.install(cliSetupDir(), kind, method).catch((e) => ({ ok: false, msg: String(e.message) })));
+ipcMain.handle('cli:installResult', (_e, kind) => cli.installResult(cliSetupDir(), kind));
+ipcMain.handle('cli:login', (_e, { kind, hint }) => cli.login(cliSetupDir(), kind, hint).catch((e) => ({ ok: false, msg: String(e.message) })));
+ipcMain.handle('cli:refresh', () => cli.refreshEnv());
 
 ipcMain.handle('cli:check', (_e, { kind, command }) => new Promise((resolve) => {
   const cmd = command || ({ claude: 'claude', qoder: 'qodercli', gemini: 'gemini', agy: 'agy' }[kind] || 'codex');
@@ -558,5 +554,6 @@ require('./pachat').register();
 require('./project').register();
 require('./skills').register();
 require('./ppt').register();
+cli.refreshEnv(); // pick up tools installed since Windows started this program's parent
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());

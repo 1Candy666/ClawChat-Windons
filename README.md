@@ -72,7 +72,7 @@
 
 1. 到 [Releases](https://github.com/1Candy666/ClawChat-Windons/releases) 下载最新的 `ClawChat-Win.zip`；
 2. 右键 →「全部解压缩」，进入文件夹双击 `ClawChat.exe`（如提示"Windows 已保护你的电脑"，点「更多信息」→「仍要运行」）；
-3. 在「设置 → 模型服务」接入至少一个模型：有 ChatGPT 会员就接 Codex，或者填一个 DeepSeek 的 API Key；
+3. 在「设置 → 模型服务」接入至少一个模型：有 ChatGPT 会员就在「设置 → 命令行工具」里一键安装 Codex 并登录，或者填一个 DeepSeek 的 API Key；
 4. 到「项目」里新建项目，选主管，让它起草计划，再点「按顺序往下做」。
 
 **完整的图文步骤见 [使用指南.md](使用指南.md)**，包括每种模型怎么接、项目怎么跑、理解关卡、组会汇报、技能库和常见问题。
@@ -93,6 +93,7 @@ npm run build:win    # 打包到 dist/ClawChat-win32-x64
 
 ```
 main.js        主进程：窗口、本地存储、OpenAI 兼容流式调用、Codex/Claude CLI 调用、Muse 网页桥接
+cli.js         各家命令行工具的安装、登录和运行环境（界面在 renderer/clitools.js）
 pachat.js      Pachat 接口的转发（逻辑在 renderer/remote.js）
 project.js     项目文件夹的读写和 CSV 比对（流程在 renderer/project.js，讲解与理解关卡在 renderer/understand.js）
 skills.js      技能库：导入、内置技能的安装与升级（界面在 renderer/skills.js）
